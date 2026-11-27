@@ -15,3 +15,13 @@ commands:
     usage: /projectiletrails <trail>
     permission: trailsplus.trail.projectile
     aliases: [ptrails, ptrail]
+  slayeffect:
+    description: Toggle slay effects.
+    usage: /seffect <effect>
+    permission: trailsplus.trail.slay
+    aliases: [seffect]
+  deatheffect:
+    description: Toggle death effects.
+    usage: /deffect <effect>
+    permission: trailsplus.trail.death
+    aliases: [deffect]

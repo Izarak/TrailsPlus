@@ -20,7 +20,10 @@ public enum ProjectileTrails {
     ARROW_TEAL(new ArrowTealTrail()),
     ARROW_YELLOW(new ArrowYellowTrail()),
     BLOCK_PARTICLE_SPRAY(new BlockParticleSprayTrail()),
-    BLOOD_HELIX(new BloodHelix());
+    BLOOD_HELIX(new BloodHelix()),
+    TRIAL_OMEN_HIT(new TrialOmenHit()),
+    RAID_OMEN_HIT(new RaidOmenHit()),
+    JACK_O_LANTERN_EXPLOSION(new JackoLanternExplosion());
 
     final IProjectileTrailAction action;
 

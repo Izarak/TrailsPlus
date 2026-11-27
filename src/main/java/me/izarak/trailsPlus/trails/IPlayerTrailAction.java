@@ -1,9 +1,11 @@
 package me.izarak.trailsPlus.trails;
 
 import me.izarak.trailsPlus.TrailsPlus;
-import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.player.*;
+import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 
 public interface IPlayerTrailAction extends ITrailAction {
 

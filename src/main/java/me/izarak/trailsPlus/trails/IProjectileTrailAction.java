@@ -2,7 +2,6 @@ package me.izarak.trailsPlus.trails;
 
 import me.izarak.trailsPlus.TrailsPlus;
 import me.izarak.trailsPlus.trails.projectile.ProjectileTrails;
-import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;

@@ -140,6 +140,7 @@ public class HauntedLanternTrail implements IPlayerTrailAction {
                 blockDisplay.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1, 1, 1), new AxisAngle4f(0, 0, 1, 0)));
                 blockDisplay.setTeleportDuration(5);
                 blockDisplay.setInterpolationDuration(5);
+                blockDisplay.setPersistent(false);
             });
             randomOffset();
         }
