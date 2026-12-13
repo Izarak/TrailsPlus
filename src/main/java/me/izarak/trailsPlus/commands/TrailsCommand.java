@@ -36,22 +36,19 @@ public class TrailsCommand implements TabExecutor {
                 }
 
                 if (strings[0].equalsIgnoreCase("clear")) {
-                    List<PlayerTrails> playerTrails = main.getPlayerTrails(player).stream().toList();
-                    for (int size = playerTrails.size(); size > 0; size--) {
-                        main.removePlayerTrail(player, playerTrails.get(size - 1));
-                    }
+                    clearTrails(player);
+                    player.sendMessage(ChatColor.GREEN + "Your trails have been cleared!");
                     return true;
                 }
 
                 try {
-                    trail = PlayerTrails.valueOf(strings[0]);
+                    trail = PlayerTrails.valueOf(strings[0].toUpperCase()); // Added .toUpperCase() for case-insensitivity
                 } catch (IllegalArgumentException exception) {
                     player.sendMessage(ChatColor.RED + "Unknown trail: " + strings[0]);
                     break;
                 }
 
                 Collection<PlayerTrails> playerTrails = main.getPlayerTrails(player);
-
                 int maxTrails = getMaxTrails(player);
 
                 if (maxTrails != -1 && playerTrails.size() >= maxTrails && !playerTrails.contains(trail)) {
@@ -65,7 +62,6 @@ public class TrailsCommand implements TabExecutor {
                 }
 
                 String message;
-
                 if (main.setPlayerTrail(player, trail))
                     message = ChatColor.GREEN + "Trail has been activated!";
                 else
@@ -74,22 +70,44 @@ public class TrailsCommand implements TabExecutor {
                 commandSender.sendMessage(message);
                 break;
             case 2:
+                Player target = Bukkit.getPlayer(strings[1]);
+                if (target == null) {
+                    commandSender.sendMessage(ChatColor.RED + "Couldn't find player: " + strings[1]);
+                    return true;
+                }
+
+                // Handle "/trail clear <player>"
+                if (strings[0].equalsIgnoreCase("clear")) {
+                    // Optional: Add a permission check so regular players can't clear others' trails
+                    if (!commandSender.hasPermission("trailsplus.clear.others")) {
+                        commandSender.sendMessage(ChatColor.RED + "You don't have permission to clear other players' trails!");
+                        return true;
+                    }
+                    clearTrails(target);
+                    commandSender.sendMessage(ChatColor.GREEN + "Cleared trails for " + target.getName() + "!");
+                    return true;
+                }
+
                 try {
-                    trail = PlayerTrails.valueOf(strings[0]);
+                    trail = PlayerTrails.valueOf(strings[0].toUpperCase());
                 } catch (IllegalArgumentException exception) {
                     commandSender.sendMessage(ChatColor.RED + "Unknown trail: " + strings[0]);
                     break;
                 }
-                Player player = Bukkit.getPlayer(strings[1]);
-                if (player == null) {
-                    commandSender.sendMessage(ChatColor.RED + "Couldn't find player: " + strings[1]);
-                    break;
-                }
-                main.setPlayerTrail(player, trail);
+
+                main.setPlayerTrail(target, trail);
                 break;
         }
         return true;
     }
+
+    private void clearTrails(Player player) {
+        List<PlayerTrails> playerTrails = new ArrayList<>(main.getPlayerTrails(player));
+        for (PlayerTrails trail : playerTrails) {
+            main.removePlayerTrail(player, trail);
+        }
+    }
+
 
     @Override
     public List<String> onTabComplete(CommandSender commandSender, Command command, String s, String[] strings) {

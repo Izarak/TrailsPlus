@@ -41,6 +41,8 @@ public class HauntedLanternTrail implements IPlayerTrailAction {
         Location loc = player.getEyeLocation().add(-.5, 1.1, -.5);
         hauntedBlock.setTarget(loc);
 
+        hauntedBlock.validateDisplay();
+
         double distance,
                 speed;
 
@@ -65,10 +67,13 @@ public class HauntedLanternTrail implements IPlayerTrailAction {
     public void onTeleport(TrailsPlus main, PlayerTeleportEvent e) {
         Player player = e.getPlayer();
         HauntedBlock hauntedBlock = playerHauntedBlockMap.get(player);
+        if (hauntedBlock == null) return;
+
         new BukkitRunnable() {
             @Override
             public void run() {
                 if (isPlayerReadyInWorld(player)) {
+                    hauntedBlock.validateDisplay();
                     hauntedBlock.setTarget(player.getEyeLocation());
                     hauntedBlock.moveTowardsTarget(1, true);
                     cancel();
@@ -90,9 +95,9 @@ public class HauntedLanternTrail implements IPlayerTrailAction {
     public void onDeactivate(TrailsPlus main, Player player) {
         if (playerHauntedBlockMap.containsKey(player)) {
             HauntedBlock hauntedBlock = playerHauntedBlockMap.remove(player);
-            hauntedBlock.display.remove();
-            if (hauntedBlock.lastLightBlock != null)
-                hauntedBlock.lastLightBlock.setBlockData(hauntedBlock.lastLightBlockData);
+            hauntedBlock.clearLight();
+            if (hauntedBlock.getDisplay() != null)
+                hauntedBlock.getDisplay().remove();
             playerHauntedBlockMap.remove(player);
         }
     }
@@ -120,8 +125,8 @@ public class HauntedLanternTrail implements IPlayerTrailAction {
 
     public class HauntedBlock {
         final Player player;
-        final BlockDisplay display;
 
+        private BlockDisplay display;
         private Location target;
         private Vector offset = new Vector(0, 0, 0);
 
@@ -132,16 +137,17 @@ public class HauntedLanternTrail implements IPlayerTrailAction {
             this.player = player;
             if (ThreadLocalRandom.current().nextBoolean())
                 rotationSpeed *= -1;
-            target = player.getEyeLocation();
-            target.setYaw(currentRotation);
-            target.setPitch(0);
-            display = player.getWorld().spawn(target, BlockDisplay.class, blockDisplay -> {
-                blockDisplay.setBlock(data);
-                blockDisplay.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1, 1, 1), new AxisAngle4f(0, 0, 1, 0)));
-                blockDisplay.setTeleportDuration(5);
-                blockDisplay.setInterpolationDuration(5);
-                blockDisplay.setPersistent(false);
-            });
+            validateDisplay();
+//            target = player.getEyeLocation();
+//            target.setYaw(currentRotation);
+//            target.setPitch(0);
+//            display = player.getWorld().spawn(target, BlockDisplay.class, blockDisplay -> {
+//                blockDisplay.setBlock(data);
+//                blockDisplay.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1, 1, 1), new AxisAngle4f(0, 0, 1, 0)));
+//                blockDisplay.setTeleportDuration(5);
+//                blockDisplay.setInterpolationDuration(5);
+//                blockDisplay.setPersistent(false);
+//            });
             randomOffset();
         }
 
@@ -149,12 +155,7 @@ public class HauntedLanternTrail implements IPlayerTrailAction {
         private BlockData lastLightBlockData;
 
         public void moveTowardsTarget(double speed, boolean now) {
-            if (lastLightBlock != null && lastLightBlockData != null) {
-                lastLightBlock.setBlockData(lastLightBlockData);
-                lastLightBlock = null;
-                lastLightBlockData = null;
-            }
-
+            clearLight();
             if (display.getLocation().getBlock().getType().isAir()) {
                 lastLightBlock = display.getLocation().getBlock();
                 lastLightBlockData = lastLightBlock.getBlockData();
@@ -208,6 +209,36 @@ public class HauntedLanternTrail implements IPlayerTrailAction {
             target.setYaw(0);
             this.target = target;
         }
+
+        private void validateDisplay() {
+            if (display == null || !display.isValid() || !display.getWorld().equals(player.getWorld())) {
+                clearLight();
+                if (display != null) display.remove();
+
+                BlockData data = Bukkit.createBlockData(Material.LANTERN);
+                if (data instanceof Lantern lantern) lantern.setHanging(true);
+
+                target = player.getEyeLocation();
+                target.setYaw(currentRotation);
+                target.setPitch(0);
+                display = player.getWorld().spawn(target, BlockDisplay.class, blockDisplay -> {
+                    blockDisplay.setBlock(data);
+                    blockDisplay.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1, 1, 1), new AxisAngle4f(0, 0, 1, 0)));
+                    blockDisplay.setTeleportDuration(5);
+                    blockDisplay.setInterpolationDuration(5);
+                    blockDisplay.setPersistent(false);
+                });
+            }
+        }
+
+        private void clearLight() {
+            if (lastLightBlock != null && lastLightBlockData != null) {
+                lastLightBlock.setBlockData(lastLightBlockData);
+                lastLightBlock = null;
+                lastLightBlockData = null;
+            }
+        }
+
     }
 
 }
